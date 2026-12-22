@@ -33,7 +33,7 @@ Every page is prerendered to HTML in `dist/`, ready for any static host.
 [plocks](https://plocks.dev) is an open-source UI component library for [React Native](https://reactnative.dev). You write your screens once and they run on iOS, Android, and the web, with light and dark themes and accessibility built in.
 
 - [Browse 100+ UI components](https://plocks.dev/components) with live demos, from buttons and forms to navigation and overlays
-- [Explore 24 chart types](https://plocks.dev/charts) you can add with `@plocks/charts`
+- [Explore the chart catalog](https://plocks.dev/charts) you can add with `@plocks/charts`
 - [See example screens](https://plocks.dev/examples) such as a dashboard, a login form, and a settings page
 - [Read the getting started guide](https://plocks.dev/getting-started) for installation steps and the other starter templates
 

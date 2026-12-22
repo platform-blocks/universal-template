@@ -1,0 +1,50 @@
+name: Update plocks release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version (blank uses latest)
+        required: false
+  repository_dispatch:
+    types: [plocks-release]
+  schedule:
+    - cron: '17 7 * * *'
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: update-plocks
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Update to the published release
+        env:
+          VERSION: ${{ inputs.version || github.event.client_payload.version }}
+        run: node scripts/update-plocks.mjs "$VERSION"
+      - run: npm install
+      - run: npm run typecheck --if-present
+      - run: npx expo export --platform web
+      - name: Open or update the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- package.json example/package.json package/package.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin automation/plocks-release || true
+          git checkout -B automation/plocks-release
+          git add package.json
+          if [ -f package/package.json ]; then git add package/package.json; fi
+          if [ -f example/package.json ]; then git add example/package.json; fi
+          if [ -f package-lock.json ]; then git add package-lock.json; fi
+          git commit -m 'Update starter to the latest plocks release'
+          git push --force-with-lease origin automation/plocks-release
+          if [ -z "$(gh pr list --head automation/plocks-release --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --head automation/plocks-release --title 'Update starter to the latest plocks release' --body 'Updates published plocks dependencies. Installation, typechecking, and web export passed in the update workflow.'
+          fi
